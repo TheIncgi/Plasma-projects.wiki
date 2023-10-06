@@ -1,14 +1,14 @@
 **This page is in progress**
 # Index
- 0a. Async\
- 0b. Parts of the code\
- 1. Tokenize source code
- 2. Label tokens
- 3. Build instructions 
- 4. Generate postfix
- 5. Execute
+ 1. Async
+ 2. Parts of the code
+ 3. Tokenize source code
+ 4. Label tokens
+ 5. Build instructions 
+ 6. Generate postfix
+ 7. Execute
 
-# 0a. Async
+# 1. Async
 ## Some background
 Plasma's `Lua Program` node calls the `loop()` function once every tick, failing to finish running code in a timely manner means the game can lag or freeze. To avoid this we need a system that lets us stop what we're doing and continue in the next tick.\
 Ordinarily this would be a great job for `coroutines`, but sadly they're not available in that environment, so we'll have to use something else.
@@ -84,13 +84,13 @@ Anyway, here's a visualization of how this plays out:\
 `{1,2,3}` task is complete, and is returning values to be unpacked\
 `false` task is not done and must be called again (typically loops)\
 
-# 0b. Parts of the code
+# 2. Parts of the code
 **TODO diagram**
 Tokens -> small chunk of text, operators, keywords, variables, etc...
 Keywords -> control flow of the program
 Evaluation -> call, math, expressions
 
-# 1. Tokenization
+# 3. Tokenization
 This step makes the initial source code significantly easier to work with, it basically amount to just splitting up your text into words and operators.\
 Here's a basic example:
 Source:
@@ -124,7 +124,7 @@ The types I check for are:
 [Tokenizer](https://github.com/TheIncgi/Plasma-projects/blob/374a5b8b45f462353798b6f986d6f3e0e30f2c2b/libs/Load.lua#L608-L655)\
 
 
-# 2. Token classification
+# 4. Token classification
 This step could probably be smooshed into step `1.`, but I chose to keep it separate just to help keep the tokenizer neat and avoids having to make
 complicated changes to it.\
 \
@@ -146,5 +146,5 @@ Some important steps to do here:
 [`tokenCleanup` aka classification](https://github.com/TheIncgi/Plasma-projects/blob/374a5b8b45f462353798b6f986d6f3e0e30f2c2b/libs/Load.lua#L657-L948)
 **TODO** links to each sub-step
 
-# 3. Build instructions
+# 5. Build instructions
 This step is about analyzing keywords and determining where evaluation segment begin.
