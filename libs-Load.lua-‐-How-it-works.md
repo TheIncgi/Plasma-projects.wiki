@@ -93,7 +93,6 @@ Evaluation -> call, math, expressions
 # 3. Tokenization
 This step makes the initial source code significantly easier to work with, it basically amount to just splitting up your text into words and operators.\
 Here's a basic example:
-Source:
 ```lua
 if x==10 then
   print("ok")
