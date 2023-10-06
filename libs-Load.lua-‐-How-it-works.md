@@ -1,7 +1,7 @@
 **This page is in progress**
 # Index
- 0a. Async
- 0b. Parts of the code
+ 0a. Async\
+ 0b. Parts of the code\
  1. Tokenize source code
  2. Label tokens
  3. Build instructions 
