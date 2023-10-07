@@ -201,6 +201,71 @@ If it runs out of tokens, that's probably just the end of the program unless you
 
 # 7. Extended postfix
 This assumes you already have at least an understanding of how to do an evaluation in `postfix` and some rough idea of how to do infix to postfix.
-If not check out YouTube for some explainer videos, animations may also be helpful.
+If not check out YouTube for some explainer videos, animations may also be helpful.\
+\
+There's a couple of special additions to your classic postfix example, namely calls and short circuiting with `and` and `or`.\
 
-[TODO continue with explanation of function calls and and/or short circuit in evaluation]
+## Short circuiting
+This is the thing that lets you avoid calculating the rest of an expression when it isn't needed.\
+For reference:
+```lua
+x = false and foo()
+y = true or foo()
+```
+This is the thing that stops `foo()` from being called in either example.\
+To see how this is implemented we can look at this diagram:
+![Infix-Postfix short circuiting-Page-2 drawio (1)](https://github.com/TheIncgi/Plasma-projects/assets/30257460/619e81a1-cfc8-4ba3-a7a6-3c490dee38da)
+When the postfix expression is built, we insert a flag as soon as we encounter `and` or `or` and stick it into our output, we also put the actual `and` or `or` value into our operator stack with a low priority so it should end up near the end of the expression. When everything has finally been popped out of the operator stack we're left with postfix as seen in the diagram.\
+\
+To evaluate, we start off like normal.\
+When we encounter a `🚩` we look at future instructions until:
+ - we find `🚩`, this means that there's some () and we ended up with a nested expression
+ - we find `and`/`or`, check if it's the one that matched up with our `🚩`
+Once we find our matching operator, (`or` in this case) we can check if the left side (top of stack) is *truthy*.
+Depending on that we can either keep the left side or discard it and continue with execution after the `🚩`.\
+We might also decide to skip to the index after our matching `and`/`or` operator depending on which we have.\
+\
+In my implementation I chose to simply count how many flags vs `and`/`or` I encountered to see if I'm in a nested expression, you could also choose to tag them in advance to skip directly over for an optimization.\
+\
+Calls are setup in a somewhat similar manner with a call `🚩` to mark where args start (this is a different flag than the one for and/or),\
+and a call operator, which in my case I've kept the token value in it so I can check if we're calling with `{}` or `()`.\
+The point of the flag is to make it easy to identify which elements on the stack are meant to be part of the function call, and which is the function.
+
+## Without varargs
+Consider this example (without varargs for now, `,` could simply mean to leave the value on the stack and continue with an expression):
+```lua
+function bar() end
+function foo(x, y) end
+foo(bar, 3)
+```
+This would make a postfix expression like:\
+`foo`,`bar`,`3`,`( call`\
+When you get to the call, it's unclear if the call is meant to call `bar` with `3` as the arg or `foo` with `bar`,`3` as the arg.\
+`foo`,`🚩`,`bar`,`3`,`( call`\
+With the flag it's easy to spot.\
+\
+## With Varargs
+For languages using varargs, `,` will append values together. For this I make a new wrapped value like:
+```
+--given x, x
+--x
+{ type="number", value = 10 }
+--varargs
+{
+  type = "varargs",
+  value = x.value,
+  values = {x, x}
+}
+```
+Doing it this way just makes it easy to always be able to do `.value` for the first value of the varargs for places we want to treat it like a regular value.\
+Our above example ends up with postfix like this instead:\
+`foo`,`bar`,`3`,`,`,`( call`\
+..which makes `bar` and `3` turn into a vararg, now there's only one value to pass into the function, cool.\
+But what about calls with no args?\
+\
+...Well...\
+We could do one of the following:
+ - look for `()` pairs when doing postfix and mark it as a no args call
+ - use the flag system (I stuck with this)
+
+maybe some other options too, but this works well enough for me.
