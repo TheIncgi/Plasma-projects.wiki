@@ -6,8 +6,7 @@
  4. Label tokens
  5. Build instructions 
  6. Gathering expressions
- 7. ~~Generate postfix~~ Postfix Basics
- 8. Extended postfix
+ 7. Extended postfix
  8. Execute
 
 # 1. Async
@@ -269,3 +268,6 @@ We could do one of the following:
  - use the flag system (I stuck with this)
 
 maybe some other options too, but this works well enough for me.
+
+# 8. Execute
+If you've made it this far you're most of the way there at this point. To execute you start with a set of instructions from the `build instructions` step. Check for which **keyword** the instruction is about, and evaluate and move the instruction index around as needed. You'll also need a system to keep track of variables in the current scope and a way to check for upvalues (from a parent scope). When dealing with loops and `if`/`elseif`/`else` instructions I'd stick something into my scope object (not accessible from the executed code) to track things like *did the if else at this block level run one of it's blocks?* so I could easily check if the `else` or `elseif` parts just needed to move the instruction pointer forward to the `end` block
