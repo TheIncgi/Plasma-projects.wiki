@@ -5,8 +5,10 @@
  3. Tokenize source code
  4. Label tokens
  5. Build instructions 
- 6. Generate postfix
- 7. Execute
+ 6. Gathering expressions
+ 7. ~~Generate postfix~~ Postfix Basics
+ 8. Extended postfix
+ 8. Execute
 
 # 1. Async
 ## Some background
@@ -85,10 +87,18 @@ Anyway, here's a visualization of how this plays out:\
 `false` task is not done and must be called again (typically loops)\
 
 # 2. Parts of the code
-**TODO diagram**
-Tokens -> small chunk of text, operators, keywords, variables, etc...
-Keywords -> control flow of the program
-Evaluation -> call, math, expressions
+![code_parts](https://github.com/TheIncgi/Plasma-projects/assets/30257460/8557c8cc-667b-4828-bf33-0941c5d017cc)
+
+Tokens -> small chunk of text (seen in next section), operators, keywords, variables, etc...
+Keywords [blue] -> control flow of the program
+Evaluation [orange] -> call, math, expressions, conditions, initializations, etc...
+`=` is treated as flow control because `=` is not a valid operator in an expression in Lua (but is in other languages).\
+The left side also needs some evaluation in some cases, like:
+```lua
+x[5+6] = 100
+```
+so it's may require some evaluation.\
+The name of the function isn't highlighted because it's info about the function, but isn't an instruction and doesn't need evaluation (..unless it's in a table, but you get the idea)
 
 # 3. Tokenization
 This step makes the initial source code significantly easier to work with, it basically amount to just splitting up your text into words and operators.\
@@ -138,12 +148,57 @@ Some important steps to do here:
 5. convert `true`, `false`, `nil` into the correct values
 6. determine if a operator is unary form of it (ex: `-10 + 3` `-` is unary/negate, `10 - 3` `-` isn't)
 7. count keywords to determine block level
-
-**TODO** wrapped token examples as table
+\
+4. It might be easier to do somewhere else like in the instruction building step, but this is where I have it. There's a bit of extra work created when\
+initializing a table, at this point I wouldn't revise it though since things are working. \
+\
+A typical token being wrapped:\
+Unwrapped: `0x15`\
+Wrapped:
+```lua
+local infoToken = {
+  value = 21,
+  type = "number",
+  line = 15,
+  blockLevel = 2
+}
+```
+All tokens get wrapped up for the sake of consistency. Later when `function` tokens get made they may have different contents if the underlying function
+is a native function or one that we've built. All tokens will have the `type` value at minimum.
 
 ## Implementation
 [`tokenCleanup` aka classification](https://github.com/TheIncgi/Plasma-projects/blob/374a5b8b45f462353798b6f986d6f3e0e30f2c2b/libs/Load.lua#L657-L948)
-**TODO** links to each sub-step
+1. [Count lines](https://github.com/TheIncgi/Plasma-projects/blob/374a5b8b45f462353798b6f986d6f3e0e30f2c2b/libs/Load.lua#L668C5-L672)
+2. [Parse numbers](https://github.com/TheIncgi/Plasma-projects/blob/374a5b8b45f462353798b6f986d6f3e0e30f2c2b/libs/Load.lua#L708-L726)
+3. [Apply string escapes](https://github.com/TheIncgi/Plasma-projects/blob/374a5b8b45f462353798b6f986d6f3e0e30f2c2b/libs/Load.lua#L899-L915)
+4. [Group assignment variables](https://github.com/TheIncgi/Plasma-projects/blob/374a5b8b45f462353798b6f986d6f3e0e30f2c2b/libs/Load.lua#L736-L849)
+5. [Convert true/false/nil](https://github.com/TheIncgi/Plasma-projects/blob/374a5b8b45f462353798b6f986d6f3e0e30f2c2b/libs/Load.lua#L728-L734)
+6. [Unary operator `-`](https://github.com/TheIncgi/Plasma-projects/blob/374a5b8b45f462353798b6f986d6f3e0e30f2c2b/libs/Load.lua#L719C10-L726)
+   [Unary operator `~`](https://github.com/TheIncgi/Plasma-projects/blob/374a5b8b45f462353798b6f986d6f3e0e30f2c2b/libs/Load.lua#L694-L706)
+7. [Track block level](https://github.com/TheIncgi/Plasma-projects/blob/374a5b8b45f462353798b6f986d6f3e0e30f2c2b/libs/Load.lua#L871-L886)
 
 # 5. Build instructions
-This step is about analyzing keywords and determining where evaluation segment begin.
+This step is about analyzing keywords and determining where evaluation segment begin.\
+It boils down to reading the next unprocessed token, if it's a keyword like `while` for example, then read the next expression as infix (just the normal order). Since `while` creates a new local scope we'll add an instruction to add a new scope along with our `while` instruction and also add this instruction to stack of blocks that need to know how to loop or skip. When we get to `end` we can update the `while` from the stack (pop it off) so it knows it can skip to that instruction. Finally it will also need an instruction to close the scope.\
+\
+**Why not just make the `while` instruction double as a `create scope` instruction?**\
+for instructions like `for`-`do` `end` we'll want to keep a scope to track our iterating variable(s), when we jump to an instruction, we can have the bit that makes a new scope outside the part that updates or checks our variables giving us a bit more control without any extra headaches.\
+\
+(implementation)[https://github.com/TheIncgi/Plasma-projects/blob/374a5b8b45f462353798b6f986d6f3e0e30f2c2b/libs/Load.lua#L1257-L1613]
+
+# 6. Gathering expressions
+Expressions could be anything after an `=`, something between `if` and `then` or even just a lone line of `callFoo()`.\
+From the previous step we'll get the starting point of an expression, and here we'll report the end of it so the instruction builder can continue after it. We can do this by checking if the next token can be used to continue the expression.\
+If we had (starting instruction: `x =`) `x + 1 callFoo()` we know that it will split up like `x + 1` and `callFoo()` since there isn't an operator between `1` and `callFoo`.\
+\
+Some of the trouble comes in when you something like a table declaration with a function in it. Suddenly you need to be back to building instructions!\
+When you get the resulting list of instructions for that function, you can go back to building your table and collecting the rest of the expression.\
+\
+The main loop of [this function](https://github.com/TheIncgi/Plasma-projects/blob/374a5b8b45f462353798b6f986d6f3e0e30f2c2b/libs/Load.lua#L1025-L1163) basically checks *was the last token an operator?* then *can this token go at the end of the current expression?*\
+If it runs out of tokens, that's probably just the end of the program unless you've ended on something weird like a `+`
+
+# 7. Extended postfix
+This assumes you already have at least an understanding of how to do an evaluation in `postfix` and some rough idea of how to do infix to postfix.
+If not check out YouTube for some explainer videos, animations may also be helpful.
+
+[TODO continue with explanation of function calls and and/or short circuit in evaluation]
