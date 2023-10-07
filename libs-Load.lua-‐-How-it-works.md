@@ -91,16 +91,16 @@ Anyway, here's a visualization of how some of this plays out:\
 # 2. Parts of the code
 ![code_parts](https://github.com/TheIncgi/Plasma-projects/assets/30257460/8557c8cc-667b-4828-bf33-0941c5d017cc)
 
-Tokens -> small chunk of text (seen in next section), operators, keywords, variables, etc...
-Keywords [blue] -> control flow of the program
-Evaluation [orange] -> call, math, expressions, conditions, initializations, etc...
+Tokens -> small chunk of text (seen in next section), operators, keywords, variables, etc...\
+Keywords [blue] -> control flow of the program\
+Evaluation [orange] -> call, math, expressions, conditions, initializations, etc...\
 `=` is treated as flow control because `=` is not a valid operator in an expression in Lua (but is in other languages).\
 The left side also needs some evaluation in some cases, like:
 ```lua
 x[5+6] = 100
 ```
 so it's may require some evaluation.\
-The name of the function isn't highlighted because it's info about the function, but isn't an instruction and doesn't need evaluation (..unless it's in a table, but you get the idea)
+The name of the function is highlighted green because it's info about the function, but isn't an instruction and doesn't need evaluation (..unless it's in a table, but you get the idea)
 
 # 3. Tokenization
 This step makes the initial source code significantly easier to work with, it basically amount to just splitting up your text into words and operators.\
