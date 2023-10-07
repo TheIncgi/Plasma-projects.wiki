@@ -243,7 +243,7 @@ This would make a postfix expression like:\
 When you get to the call, it's unclear if the call is meant to call `bar` with `3` as the arg or `foo` with `bar`,`3` as the arg.\
 `foo`,`🚩`,`bar`,`3`,`( call`\
 With the flag it's easy to spot.\
-\
+
 ## With Varargs
 For languages using varargs, `,` will append values together. For this I make a new wrapped value like:
 ```
