@@ -131,7 +131,7 @@ The types I check for are:
 ## The Tokenizer Implementation
 [Chunk typing](https://github.com/TheIncgi/Plasma-projects/blob/374a5b8b45f462353798b6f986d6f3e0e30f2c2b/libs/Load.lua#L534-L586)\
 [Patterns](https://github.com/TheIncgi/Plasma-projects/blob/374a5b8b45f462353798b6f986d6f3e0e30f2c2b/libs/Load.lua#L447-L457)\
-[Operator list](https://github.com/TheIncgi/Plasma-projects/blob/374a5b8b45f462353798b6f986d6f3e0e30f2c2b/libs/Load.lua#L459-L518) (ignore the numbers for now, we'll get back to that)\
+[Operator list](https://github.com/TheIncgi/Plasma-projects/blob/374a5b8b45f462353798b6f986d6f3e0e30f2c2b/libs/Load.lua#L459-L518)\
 [Tokenizer](https://github.com/TheIncgi/Plasma-projects/blob/374a5b8b45f462353798b6f986d6f3e0e30f2c2b/libs/Load.lua#L608-L655)
 
 
