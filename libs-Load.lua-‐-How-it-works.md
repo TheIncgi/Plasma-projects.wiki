@@ -78,8 +78,10 @@ end
 ```
 ...yup...\
 \
-Anyway, here's a visualization of how this plays out:\
-[Animation in progress]
+Anyway, here's a visualization of how some of this plays out:\
+https://github.com/TheIncgi/Plasma-projects/assets/30257460/afb35f9e-1442-460b-9398-1050679440ca
+
+
 
 ## About the return values
 `true` a task is complete and can be removed from the queue, no return values\
