@@ -86,7 +86,7 @@ Anyway, here's a visualization of how some of this plays out:\
 ## About the return values
 `true` a task is complete and can be removed from the queue, no return values\
 `{1,2,3}` task is complete, and is returning values to be unpacked\
-`false` task is not done and must be called again (typically loops)\
+`false` task is not done and must be called again (typically loops)
 
 # 2. Parts of the code
 ![code_parts](https://github.com/TheIncgi/Plasma-projects/assets/30257460/8557c8cc-667b-4828-bf33-0941c5d017cc)
@@ -132,7 +132,7 @@ The types I check for are:
 [Chunk typing](https://github.com/TheIncgi/Plasma-projects/blob/374a5b8b45f462353798b6f986d6f3e0e30f2c2b/libs/Load.lua#L534-L586)\
 [Patterns](https://github.com/TheIncgi/Plasma-projects/blob/374a5b8b45f462353798b6f986d6f3e0e30f2c2b/libs/Load.lua#L447-L457)\
 [Operator list](https://github.com/TheIncgi/Plasma-projects/blob/374a5b8b45f462353798b6f986d6f3e0e30f2c2b/libs/Load.lua#L459-L518) (ignore the numbers for now, we'll get back to that)\
-[Tokenizer](https://github.com/TheIncgi/Plasma-projects/blob/374a5b8b45f462353798b6f986d6f3e0e30f2c2b/libs/Load.lua#L608-L655)\
+[Tokenizer](https://github.com/TheIncgi/Plasma-projects/blob/374a5b8b45f462353798b6f986d6f3e0e30f2c2b/libs/Load.lua#L608-L655)
 
 
 # 4. Token classification
