@@ -78,8 +78,9 @@ end
 ...yup...\
 \
 Anyway, here's a visualization of how some of this plays out:\
-https://github.com/TheIncgi/Plasma-projects/assets/30257460/afb35f9e-1442-460b-9398-1050679440ca
-
+[Animation](https://github.com/TheIncgi/Plasma-projects/assets/30257460/afb35f9e-1442-460b-9398-1050679440ca)\
+**^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^**
+(Video won't embed in markdown :( )
 
 
 ## About the return values
@@ -185,7 +186,7 @@ It boils down to reading the next unprocessed token, if it's a keyword like `whi
 **Why not just make the `while` instruction double as a `create scope` instruction?**\
 for instructions like `for`-`do` `end` we'll want to keep a scope to track our iterating variable(s), when we jump to an instruction, we can have the bit that makes a new scope outside the part that updates or checks our variables giving us a bit more control without any extra headaches.\
 \
-(implementation)[https://github.com/TheIncgi/Plasma-projects/blob/374a5b8b45f462353798b6f986d6f3e0e30f2c2b/libs/Load.lua#L1257-L1613]
+[implementation](https://github.com/TheIncgi/Plasma-projects/blob/374a5b8b45f462353798b6f986d6f3e0e30f2c2b/libs/Load.lua#L1257-L1613)
 
 # 6. Gathering expressions
 Expressions could be anything after an `=`, something between `if` and `then` or even just a lone line of `callFoo()`.\
